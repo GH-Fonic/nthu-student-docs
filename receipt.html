@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學雜費繳費收據 - 國立清華大學</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/scan-fx.css" />
+  <style>
+    body.doc-page {
+      --scan-tilt: 0.38deg;
+      --paper-base: #fcfcfa;
+    }
+
+    .sheet-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .receipt-header {
+      border-bottom: 2px solid #18181b;
+      padding-bottom: 4.5mm;
+      margin-bottom: 6mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .header-left .bank-tag {
+      font-size: 9pt;
+      color: #3f3f46;
+      letter-spacing: 0.8px;
+      margin-bottom: 2px;
+    }
+
+    .header-left .univ-zh {
+      font-size: 18pt;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin: 0;
+      color: #18181b;
+    }
+
+    .header-left .univ-en {
+      font-family: 'Times New Roman', serif;
+      font-size: 10pt;
+      font-weight: 700;
+      color: #3f3f46;
+      margin: 2px 0 0 0;
+    }
+
+    .header-right {
+      text-align: right;
+    }
+
+    .header-right .doc-title-zh {
+      font-size: 15pt;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin: 0;
+    }
+
+    .header-right .doc-title-en {
+      font-family: 'Times New Roman', serif;
+      font-size: 9.2pt;
+      font-weight: 600;
+      color: #3f3f46;
+      margin: 2px 0 0 0;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 9.8pt;
+      margin-bottom: 6mm;
+    }
+
+    .meta-table td {
+      border: 1px solid #27272a;
+      padding: 2.5mm 3.2mm;
+      vertical-align: middle;
+      line-height: 1.42;
+      word-break: break-word;
+    }
+
+    .meta-label {
+      font-weight: 700;
+      color: #18181b;
+      background: #f4f4f5;
+      width: 22%;
+    }
+
+    .meta-val {
+      width: 28%;
+      color: #111827;
+    }
+
+    .status-badge {
+      display: inline-block;
+      border: 1.5px solid #166534;
+      color: #166534;
+      font-weight: 700;
+      padding: 0.6mm 2.2mm;
+      font-size: 9pt;
+      border-radius: 2px;
+      background: rgba(22, 101, 52, 0.05);
+    }
+
+    /* 嚴格防斷裂雙欄收費明細表：左 70% / 右 30%，垂直線從表頭貫通至總計行 */
+    .fee-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10.2pt;
+      margin-bottom: 6mm;
+      border: 1.5px solid #18181b;
+    }
+
+    .fee-table th,
+    .fee-table td {
+      border: 1px solid #27272a;
+      padding: 3.2mm 4mm;
+      vertical-align: middle;
+      line-height: 1.45;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .fee-table .col-item {
+      width: 70%;
+      text-align: left;
+    }
+
+    .fee-table .col-amount {
+      width: 30%;
+      text-align: right;
+      font-family: 'Times New Roman', serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fee-table thead th {
+      background: #f4f4f5;
+      font-weight: 700;
+      border-bottom: 1.5px solid #18181b;
+    }
+
+    .fee-table thead th.col-item {
+      text-align: left;
+    }
+
+    .fee-table thead th.col-amount {
+      text-align: right;
+    }
+
+    .fee-table tfoot td {
+      background: #f4f4f5;
+      font-weight: 700;
+      font-size: 11pt;
+      border-top: 1.5px solid #18181b;
+    }
+
+    .fee-en {
+      font-family: 'Times New Roman', serif;
+      font-size: 9.2pt;
+      color: #52525b;
+      margin-left: 6px;
+    }
+
+    .payment-notes {
+      border: 1px dashed #71717a;
+      padding: 3.5mm 4mm;
+      font-size: 9pt;
+      line-height: 1.6;
+      color: #27272a;
+      margin-bottom: 8mm;
+    }
+
+    .payment-notes p {
+      margin: 0 0 1.5mm 0;
+    }
+
+    .payment-notes p:last-child {
+      margin-bottom: 0;
+    }
+
+    .bottom-auth {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 4mm;
+      margin-top: 4mm;
+    }
+
+    .issue-meta {
+      font-size: 10pt;
+      line-height: 1.8;
+    }
+
+    .cashier-seal-wrap {
+      width: 56mm;
+      text-align: center;
+    }
+
+    .cashier-seal-wrap .nthu-seal-svg {
+      width: 52mm;
+      height: auto;
+    }
+
+    .doc-footer {
+      border-top: 1px solid #a1a1aa;
+      padding-top: 3mm;
+      text-align: center;
+      font-size: 8.4pt;
+      color: #52525b;
+      line-height: 1.5;
+      font-family: 'Times New Roman', 'Noto Serif TC', serif;
+    }
+  </style>
+</head>
+<body class="doc-page scan-fx-enabled">
+  <main class="a4-sheet">
+    <div class="scan-noise-layer"></div>
+    <div class="scan-vignette-layer"></div>
+    <div class="scan-dust-layer"></div>
+
+    <div class="sheet-content">
+      <div>
+        <header class="receipt-header">
+          <div class="header-left">
+            <div class="bank-tag">臺灣銀行學雜費代收證明 / Bank of Taiwan Tuition Collection</div>
+            <h1 class="univ-zh" id="univ-zh"></h1>
+            <p class="univ-en" id="univ-en"></p>
+          </div>
+          <div class="header-right">
+            <h2 class="doc-title-zh">學雜費繳費收據</h2>
+            <p class="doc-title-en">TUITION &amp; FEES PAYMENT RECEIPT</p>
+          </div>
+        </header>
+
+        <table class="meta-table">
+          <tr>
+            <td class="meta-label">收據編號<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8.2pt;">Receipt No.</span></td>
+            <td class="meta-val" id="r-no" style="font-family:'Times New Roman',serif;font-weight:700;"></td>
+            <td class="meta-label">學年期<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8.2pt;">Semester</span></td>
+            <td class="meta-val" id="r-sem"></td>
+          </tr>
+          <tr>
+            <td class="meta-label">學生姓名<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8.2pt;">Student Name</span></td>
+            <td class="meta-val" id="r-name"></td>
+            <td class="meta-label">學號<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8.2pt;">Student ID</span></td>
+            <td class="meta-val" id="r-id" style="font-family:'Times New Roman',serif;font-weight:700;"></td>
+          </tr>
+          <tr>
+            <td class="meta-label">院系班別<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8.2pt;">Department</span></td>
+            <td class="meta-val" id="r-dept"></td>
+            <td class="meta-label">虛擬帳號<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8.2pt;">Virtual Account</span></td>
+            <td class="meta-val" id="r-va" style="font-family:'Times New Roman',serif;"></td>
+          </tr>
+          <tr>
+            <td class="meta-label">繳費日期<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8.2pt;">Payment Date</span></td>
+            <td class="meta-val" id="r-paydate" style="font-family:'Times New Roman',serif;font-weight:600;"></td>
+            <td class="meta-label">繳費狀態<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8.2pt;">Status</span></td>
+            <td class="meta-val"><span class="status-badge" id="r-status"></span></td>
+          </tr>
+        </table>
+
+        <table class="fee-table">
+          <thead>
+            <tr>
+              <th class="col-item">收費項目 Fee Description</th>
+              <th class="col-amount">金額 (新台幣) Amount</th>
+            </tr>
+          </thead>
+          <tbody id="fee-tbody"></tbody>
+          <tfoot>
+            <tr>
+              <td class="col-item">合計 Total Amount Paid</td>
+              <td class="col-amount" id="fee-total"></td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <section class="payment-notes">
+          <p>1. 繳費管道：<span id="r-channel"></span>。</p>
+          <p>2. 本收據係依據本校出納組銷帳紀錄核發，可作為在學繳費及所得稅教育學費特別扣除額申報之正式憑證。</p>
+          <p style="font-family:'Times New Roman',serif;color:#52525b;">3. This receipt is officially issued based on verified payment records of the Cashier Division, Office of General Affairs, National Tsing Hua University.</p>
+        </section>
+
+        <section class="bottom-auth">
+          <div class="issue-meta">
+            <div><strong>開立日期 Date of Issue：</strong><span id="r-issuedate"></span></div>
+            <div><strong>經辦單位 Issuing Unit：</strong>總務處出納組 / Cashier Division</div>
+          </div>
+          <div class="cashier-seal-wrap" id="cashier-seal-wrap"></div>
+        </section>
+      </div>
+
+      <footer class="doc-footer">
+        <div id="footer-address"></div>
+        <div id="footer-contact"></div>
+      </footer>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const cfg = window.NTHU_CONFIG;
+      const shared = window.NTHU_SHARED;
+
+      document.getElementById("univ-zh").textContent = cfg.university.zh;
+      document.getElementById("univ-en").textContent = cfg.university.en;
+
+      document.getElementById("r-no").textContent = cfg.receipt.receiptNo;
+      document.getElementById("r-sem").textContent = cfg.dates.currentSemester;
+      document.getElementById("r-name").textContent = `${cfg.student.nameZh} (${cfg.student.nameEn})`;
+      document.getElementById("r-id").textContent = cfg.student.studentId;
+      document.getElementById("r-dept").textContent = `${cfg.student.departmentZh} ${cfg.student.programZh}`;
+      document.getElementById("r-va").textContent = cfg.receipt.virtualAccount;
+      document.getElementById("r-paydate").textContent = cfg.dates.paymentDate;
+      document.getElementById("r-status").textContent = cfg.receipt.paymentStatus;
+      document.getElementById("r-channel").textContent = cfg.receipt.paymentChannel;
+      document.getElementById("r-issuedate").textContent = cfg.dates.receiptIssueDate;
+
+      const tbody = document.getElementById("fee-tbody");
+      tbody.innerHTML = cfg.receipt.items
+        .map(function (item) {
+          return `
+            <tr>
+              <td class="col-item">
+                <strong>${item.nameZh}</strong>
+                <span class="fee-en">${item.nameEn}</span>
+              </td>
+              <td class="col-amount">${cfg.formatNTD(item.amount)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      document.getElementById("fee-total").textContent = cfg.formatNTD(cfg.getTotalTuition());
+      document.getElementById("cashier-seal-wrap").innerHTML = shared.renderCashierSealSVG(1.6);
+
+      document.getElementById("footer-address").textContent = cfg.university.address;
+      document.getElementById("footer-contact").textContent = cfg.university.phone + "  |  " + cfg.university.website;
+
+      function applyScanState(enabled, intensity) {
+        document.body.classList.toggle("scan-fx-enabled", !!enabled);
+        document.body.classList.toggle("scan-fx-disabled", !enabled);
+        if (typeof intensity === "number") {
+          document.documentElement.style.setProperty("--scan-intensity", String(intensity));
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("scan") === "0") applyScanState(false);
+      if (params.get("intensity")) applyScanState(params.get("scan") !== "0", Number(params.get("intensity")));
+      if (params.get("export") === "1") document.body.classList.add("export-mode");
+
+      window.addEventListener("message", function (ev) {
+        if (!ev.data || typeof ev.data !== "object") return;
+        if (ev.data.type === "SET_SCAN_FX") {
+          applyScanState(ev.data.enabled, ev.data.intensity);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

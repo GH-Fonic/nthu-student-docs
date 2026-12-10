@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>修課成績紀錄 - 國立清華大學</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/scan-fx.css" />
+  <style>
+    body.doc-page {
+      --scan-tilt: -0.34deg;
+    }
+
+    .watermark-wrap {
+      position: absolute;
+      left: 50%;
+      top: 53%;
+      transform: translate(-50%, -50%);
+      width: 118mm;
+      height: 118mm;
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .sheet-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .doc-header {
+      text-align: center;
+      border-bottom: 1.8px solid #5c247a;
+      padding-bottom: 4.5mm;
+      margin-bottom: 5mm;
+    }
+
+    .univ-zh {
+      font-size: 20pt;
+      font-weight: 700;
+      letter-spacing: 5px;
+      color: #4a1c63;
+      margin: 0;
+    }
+
+    .univ-en {
+      font-family: 'Times New Roman', serif;
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: #4a1c63;
+      margin: 2px 0 4.5mm 0;
+    }
+
+    .doc-title-zh {
+      font-size: 16pt;
+      font-weight: 700;
+      letter-spacing: 6px;
+      margin: 0;
+      color: #18181b;
+    }
+
+    .doc-title-en {
+      font-family: 'Times New Roman', serif;
+      font-size: 10.5pt;
+      font-weight: 700;
+      letter-spacing: 1.3px;
+      margin: 2px 0 0 0;
+      color: #27272a;
+    }
+
+    .student-meta-grid {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 9.5pt;
+      margin-bottom: 5mm;
+      border: 1px solid #52525b;
+    }
+
+    .student-meta-grid td {
+      border: 1px solid #d4d4d8;
+      padding: 2mm 3mm;
+      line-height: 1.4;
+      vertical-align: middle;
+    }
+
+    .meta-k {
+      font-weight: 700;
+      color: #27272a;
+    }
+
+    .semester-banner {
+      background: rgba(107, 45, 139, 0.08);
+      border-left: 3.5px solid #5c247a;
+      padding: 2.2mm 3.5mm;
+      font-size: 10pt;
+      font-weight: 700;
+      color: #3b1350;
+      margin-bottom: 3mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .course-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 9.3pt;
+      margin-bottom: 4mm;
+    }
+
+    .course-table th,
+    .course-table td {
+      border: 1px solid #3f3f46;
+      padding: 2.5mm 2.6mm;
+      vertical-align: middle;
+      line-height: 1.38;
+    }
+
+    .course-table thead th {
+      background: #f4f1f8;
+      font-weight: 700;
+      text-align: center;
+      color: #18181b;
+    }
+
+    .course-table .col-cat { width: 17%; text-align: center; font-size: 8.6pt; }
+    .course-table .col-code { width: 14%; text-align: center; font-family: 'Times New Roman', serif; font-weight: 600; }
+    .course-table .col-name { width: 43%; text-align: left; }
+    .course-table .col-cr { width: 10%; text-align: center; font-family: 'Times New Roman', serif; }
+    .course-table .col-grade { width: 16%; text-align: center; font-weight: 600; color: #1e3a8a; }
+
+    .course-en {
+      display: block;
+      font-family: 'Times New Roman', serif;
+      font-size: 8.4pt;
+      color: #52525b;
+    }
+
+    .summary-bar {
+      border: 1px solid #3f3f46;
+      background: #fafafa;
+      padding: 2.5mm 3.5mm;
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5pt;
+      font-weight: 600;
+      margin-bottom: 2.5mm;
+    }
+
+    .ip-note {
+      font-size: 8.5pt;
+      color: #3f3f46;
+      margin: 0 0 4.5mm 0;
+      line-height: 1.45;
+    }
+
+    .end-line {
+      text-align: center;
+      font-size: 9pt;
+      color: #52525b;
+      letter-spacing: 0.6px;
+      margin: 3mm 0 5mm 0;
+      font-family: 'Times New Roman', 'Noto Serif TC', serif;
+    }
+
+    .issue-date-line {
+      font-size: 9.8pt;
+      font-weight: 600;
+      margin-bottom: 3mm;
+    }
+
+    .auth-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 0 2mm;
+    }
+
+    .seal-box {
+      width: 50mm;
+    }
+
+    .seal-box .nthu-seal-svg {
+      width: 48mm;
+      height: auto;
+    }
+
+    .sign-box {
+      width: 60mm;
+      text-align: center;
+    }
+
+    .sign-box .dean-signature-svg {
+      width: 46mm;
+      height: auto;
+      display: block;
+      margin: 0 auto 2px auto;
+    }
+
+    .sign-line {
+      border-top: 1px solid #27272a;
+      padding-top: 1.8mm;
+      font-size: 9.2pt;
+      line-height: 1.35;
+    }
+
+    .sign-line .en-title {
+      font-family: 'Times New Roman', serif;
+      font-size: 8.2pt;
+      color: #3f3f46;
+    }
+
+    .verifier-box {
+      display: flex;
+      align-items: center;
+      gap: 2mm;
+      border: 1px solid #52525b;
+      padding: 1.8mm 2.8mm;
+      background: rgba(255, 255, 255, 0.72);
+      min-width: 36mm;
+      height: 17mm;
+    }
+
+    .verifier-label {
+      font-size: 9pt;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .verifier-stamp-wrap {
+      width: 24mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verifier-stamp-wrap .verifier-stamp-svg {
+      width: 22mm;
+      height: auto;
+    }
+
+    .doc-footer {
+      border-top: 1px solid #a1a1aa;
+      padding-top: 2.8mm;
+      text-align: center;
+      font-size: 8.2pt;
+      color: #52525b;
+      line-height: 1.45;
+      font-family: 'Times New Roman', 'Noto Serif TC', serif;
+    }
+  </style>
+</head>
+<body class="doc-page scan-fx-enabled">
+  <main class="a4-sheet">
+    <div class="scan-noise-layer"></div>
+    <div class="scan-vignette-layer"></div>
+    <div class="scan-dust-layer"></div>
+
+    <div class="watermark-wrap" id="watermark-wrap"></div>
+
+    <div class="sheet-content">
+      <div>
+        <header class="doc-header">
+          <h1 class="univ-zh" id="univ-zh"></h1>
+          <p class="univ-en" id="univ-en"></p>
+          <h2 class="doc-title-zh">修 課 成 績 紀 錄</h2>
+          <p class="doc-title-en">OFFICIAL ACADEMIC TRANSCRIPT (IN-PROGRESS)</p>
+        </header>
+
+        <table class="student-meta-grid">
+          <tr>
+            <td style="width: 52%;"><span class="meta-k">姓名 Name：</span><span id="meta-name"></span></td>
+            <td style="width: 48%;"><span class="meta-k">學號 Student ID：</span><span id="meta-id" style="font-family: 'Times New Roman', serif; font-weight: 700;"></span></td>
+          </tr>
+          <tr>
+            <td><span class="meta-k">院系 Dept.：</span><span id="meta-dept"></span></td>
+            <td><span class="meta-k">班別 Program：</span><span id="meta-prog"></span></td>
+          </tr>
+          <tr>
+            <td><span class="meta-k">文件編號 Doc No.：</span><span id="meta-docno" style="font-family: 'Times New Roman', serif;"></span></td>
+            <td><span class="meta-k">入學年度 Admission：</span><span id="meta-admit"></span></td>
+          </tr>
+        </table>
+
+        <div class="semester-banner">
+          <span id="sem-title"></span>
+          <span style="font-size: 8.8pt; font-weight: 500;">修課狀態：在學修習中 (Enrolled)</span>
+        </div>
+
+        <table class="course-table">
+          <thead>
+            <tr>
+              <th class="col-cat">必選修<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8pt;">Req./Elec.</span></th>
+              <th class="col-code">科號<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8pt;">Course No.</span></th>
+              <th class="col-name" style="text-align:center;">科目名稱<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8pt;">Course Title</span></th>
+              <th class="col-cr">學分<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8pt;">Credits</span></th>
+              <th class="col-grade">成績<br><span style="font-family:'Times New Roman',serif;font-weight:400;font-size:8pt;">Grade</span></th>
+            </tr>
+          </thead>
+          <tbody id="course-tbody"></tbody>
+        </table>
+
+        <div class="summary-bar" id="summary-bar"></div>
+        <p class="ip-note" id="ip-note"></p>
+        <div class="end-line">---------- 以下空白 / End of Transcript ----------</div>
+      </div>
+
+      <div>
+        <div class="issue-date-line" id="issue-date"></div>
+
+        <section class="auth-row">
+          <div class="seal-box" id="seal-box"></div>
+
+          <div class="sign-box">
+            <div id="sign-svg-wrap"></div>
+            <div class="sign-line">
+              <div style="font-weight: 700; letter-spacing: 3px;">教務長</div>
+              <div class="en-title">Vice President for Academic Affairs</div>
+              <div class="en-title" id="sign-univ-en"></div>
+            </div>
+          </div>
+
+          <div class="verifier-box">
+            <span class="verifier-label">核對：</span>
+            <div class="verifier-stamp-wrap" id="verifier-stamp-wrap"></div>
+          </div>
+        </section>
+
+        <footer class="doc-footer" style="margin-top: 4mm;">
+          <div id="footer-address"></div>
+          <div id="footer-contact"></div>
+        </footer>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const cfg = window.NTHU_CONFIG;
+      const shared = window.NTHU_SHARED;
+
+      document.getElementById("univ-zh").textContent = cfg.university.zh;
+      document.getElementById("univ-en").textContent = cfg.university.en.toUpperCase();
+
+      document.getElementById("meta-name").textContent = `${cfg.student.nameZh} (${cfg.student.nameEn})`;
+      document.getElementById("meta-id").textContent = cfg.student.studentId;
+      document.getElementById("meta-dept").textContent = `${cfg.student.departmentZh} / ${cfg.student.departmentEn}`;
+      document.getElementById("meta-prog").textContent = `${cfg.student.programZh} (${cfg.student.programEn})`;
+      document.getElementById("meta-docno").textContent = cfg.transcript.docNo;
+      document.getElementById("meta-admit").textContent = `${cfg.student.admissionYearRoc} 學年度 (${cfg.student.admissionYearAd})`;
+
+      document.getElementById("sem-title").textContent = cfg.dates.currentSemesterShort;
+
+      const tbody = document.getElementById("course-tbody");
+      tbody.innerHTML = cfg.transcript.courses
+        .map(function (c) {
+          return `
+            <tr>
+              <td class="col-cat">${c.category}</td>
+              <td class="col-code">${c.code}</td>
+              <td class="col-name">
+                <strong>${c.titleZh}</strong>
+                <span class="course-en">${c.titleEn}</span>
+              </td>
+              <td class="col-cr">${c.credits}</td>
+              <td class="col-grade">${c.grade}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      const totalCredits = cfg.getTotalCredits();
+      document.getElementById("summary-bar").innerHTML = `
+        <span>本學期修習學分 Credits Enrolled: <strong>${totalCredits}</strong></span>
+        <span>實得學分 Credits Earned: <strong>${cfg.transcript.creditsEarned}</strong></span>
+        <span>學期平均 GPA: <strong>${cfg.transcript.gpa}</strong></span>
+      `;
+      document.getElementById("ip-note").textContent = cfg.transcript.note;
+
+      document.getElementById("issue-date").textContent =
+        "核發日期 Date of Issue：" + cfg.dates.academicIssueDate;
+
+      document.getElementById("watermark-wrap").innerHTML = shared.renderWatermarkSVG();
+      document.getElementById("seal-box").innerHTML = shared.renderAcademicSealSVG(1.3);
+      document.getElementById("sign-svg-wrap").innerHTML = shared.renderDeanSignatureSVG("transcript");
+      document.getElementById("sign-univ-en").textContent = cfg.university.en;
+      document.getElementById("verifier-stamp-wrap").innerHTML = shared.renderVerifierStampSVG(cfg.transcript.verifierName);
+
+      document.getElementById("footer-address").textContent = cfg.university.address;
+      document.getElementById("footer-contact").textContent = cfg.university.phone + "  |  " + cfg.university.website;
+
+      function applyScanState(enabled, intensity) {
+        document.body.classList.toggle("scan-fx-enabled", !!enabled);
+        document.body.classList.toggle("scan-fx-disabled", !enabled);
+        if (typeof intensity === "number") {
+          document.documentElement.style.setProperty("--scan-intensity", String(intensity));
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("scan") === "0") applyScanState(false);
+      if (params.get("intensity")) applyScanState(params.get("scan") !== "0", Number(params.get("intensity")));
+      if (params.get("export") === "1") document.body.classList.add("export-mode");
+
+      window.addEventListener("message", function (ev) {
+        if (!ev.data || typeof ev.data !== "object") return;
+        if (ev.data.type === "SET_SCAN_FX") {
+          applyScanState(ev.data.enabled, ev.data.intensity);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

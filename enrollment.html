@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>在學證明書 - 國立清華大學</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/scan-fx.css" />
+  <style>
+    body.doc-page {
+      --scan-tilt: 0.25deg;
+    }
+
+    .watermark-wrap {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      width: 118mm;
+      height: 118mm;
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .sheet-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .doc-header {
+      text-align: center;
+      border-bottom: 1.8px solid #5c247a;
+      padding-bottom: 6mm;
+      margin-bottom: 8mm;
+    }
+
+    .univ-zh {
+      font-size: 21pt;
+      font-weight: 700;
+      letter-spacing: 5px;
+      color: #4a1c63;
+      margin: 0;
+    }
+
+    .univ-en {
+      font-family: 'Times New Roman', 'Noto Serif TC', serif;
+      font-size: 11.5pt;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: #4a1c63;
+      margin: 2px 0 7mm 0;
+    }
+
+    .doc-title-zh {
+      font-size: 18pt;
+      font-weight: 700;
+      letter-spacing: 8px;
+      margin: 0;
+      color: #18181b;
+    }
+
+    .doc-title-en {
+      font-family: 'Times New Roman', serif;
+      font-size: 11.5pt;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      margin: 3px 0 0 0;
+      color: #27272a;
+    }
+
+    .doc-meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5pt;
+      color: #3f3f46;
+      margin-bottom: 6mm;
+      font-family: 'Times New Roman', 'Noto Serif TC', serif;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-bottom: 9mm;
+      font-size: 10.5pt;
+    }
+
+    .info-table th,
+    .info-table td {
+      border: 1px solid #3f3f46;
+      padding: 3.6mm 4mm;
+      vertical-align: middle;
+      line-height: 1.45;
+    }
+
+    .info-table th {
+      width: 34%;
+      background: rgba(107, 45, 139, 0.045);
+      text-align: left;
+      font-weight: 600;
+      color: #1f1f23;
+    }
+
+    .info-table td {
+      width: 66%;
+      color: #111827;
+    }
+
+    .label-en {
+      display: block;
+      font-family: 'Times New Roman', serif;
+      font-size: 8.8pt;
+      font-weight: 400;
+      color: #52525b;
+    }
+
+    .val-en {
+      font-family: 'Times New Roman', serif;
+      font-size: 10.2pt;
+    }
+
+    .cert-body {
+      font-size: 11pt;
+      line-height: 1.85;
+      text-align: justify;
+      color: #18181b;
+      margin-bottom: 8mm;
+    }
+
+    .cert-body p {
+      margin: 0 0 4.5mm 0;
+    }
+
+    .cert-body .en-para {
+      font-family: 'Times New Roman', serif;
+      font-size: 10.8pt;
+      line-height: 1.65;
+      color: #27272a;
+    }
+
+    .issue-date-line {
+      font-size: 10.5pt;
+      margin-top: 2mm;
+      margin-bottom: 6mm;
+      font-weight: 600;
+    }
+
+    .auth-block {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 6mm;
+      padding: 0 4mm;
+    }
+
+    .seal-box {
+      width: 58mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .seal-box .nthu-seal-svg {
+      width: 54mm;
+      height: auto;
+    }
+
+    .sign-box {
+      width: 66mm;
+      text-align: center;
+    }
+
+    .sign-box .dean-signature-svg {
+      width: 50mm;
+      height: auto;
+      display: block;
+      margin: 0 auto 2px auto;
+    }
+
+    .sign-line {
+      border-top: 1px solid #27272a;
+      padding-top: 2.5mm;
+      font-size: 10pt;
+      line-height: 1.4;
+    }
+
+    .sign-line .en-title {
+      font-family: 'Times New Roman', serif;
+      font-size: 8.8pt;
+      color: #3f3f46;
+    }
+
+    .doc-footer {
+      border-top: 1px solid #a1a1aa;
+      padding-top: 3.5mm;
+      text-align: center;
+      font-size: 8.5pt;
+      color: #52525b;
+      line-height: 1.5;
+      font-family: 'Times New Roman', 'Noto Serif TC', serif;
+    }
+  </style>
+</head>
+<body class="doc-page scan-fx-enabled">
+  <main class="a4-sheet" id="a4-sheet">
+    <div class="scan-noise-layer"></div>
+    <div class="scan-vignette-layer"></div>
+    <div class="scan-dust-layer"></div>
+
+    <div class="watermark-wrap" id="watermark-wrap"></div>
+
+    <div class="sheet-content">
+      <div>
+        <header class="doc-header">
+          <h1 class="univ-zh" id="univ-zh"></h1>
+          <p class="univ-en" id="univ-en"></p>
+          <h2 class="doc-title-zh">在 學 證 明 書</h2>
+          <p class="doc-title-en">CERTIFICATE OF ENROLLMENT</p>
+        </header>
+
+        <div class="doc-meta-row">
+          <span id="doc-no"></span>
+          <span>教務處註冊組製發 / Division of Registration</span>
+        </div>
+
+        <table class="info-table">
+          <tr>
+            <th>姓名 <span class="label-en">Name</span></th>
+            <td id="field-name"></td>
+          </tr>
+          <tr>
+            <th>學號 <span class="label-en">Student ID No.</span></th>
+            <td id="field-id" style="font-family: 'Times New Roman', serif; font-weight: 700; letter-spacing: 0.6px;"></td>
+          </tr>
+          <tr>
+            <th>就讀院系 <span class="label-en">College / Department</span></th>
+            <td id="field-dept"></td>
+          </tr>
+          <tr>
+            <th>班別 / 年級 <span class="label-en">Program / Year</span></th>
+            <td id="field-program"></td>
+          </tr>
+          <tr>
+            <th>目前學期 <span class="label-en">Current Semester</span></th>
+            <td id="field-semester"></td>
+          </tr>
+          <tr>
+            <th>在學狀態 <span class="label-en">Enrollment Status</span></th>
+            <td id="field-status"></td>
+          </tr>
+        </table>
+
+        <section class="cert-body">
+          <p id="cert-zh"></p>
+          <p class="en-para" id="cert-en"></p>
+        </section>
+
+        <div class="issue-date-line" id="issue-date"></div>
+
+        <section class="auth-block">
+          <div class="seal-box" id="seal-box"></div>
+          <div class="sign-box">
+            <div id="sign-svg-wrap"></div>
+            <div class="sign-line">
+              <div style="font-weight: 700; letter-spacing: 3px;">教務長</div>
+              <div class="en-title">Vice President for Academic Affairs</div>
+              <div class="en-title" id="sign-univ-en"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="doc-footer">
+        <div id="footer-address"></div>
+        <div id="footer-contact"></div>
+      </footer>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const cfg = window.NTHU_CONFIG;
+      const shared = window.NTHU_SHARED;
+
+      document.getElementById("univ-zh").textContent = cfg.university.zh;
+      document.getElementById("univ-en").textContent = cfg.university.en.toUpperCase();
+      document.getElementById("doc-no").textContent = "證明書字號 Document No.: " + cfg.transcript.enrollmentDocNo;
+
+      document.getElementById("field-name").innerHTML =
+        `<strong>${cfg.student.nameZh}</strong> &nbsp;&nbsp;<span class="val-en">${cfg.student.nameEn}</span>`;
+      document.getElementById("field-id").textContent = cfg.student.studentId;
+      document.getElementById("field-dept").innerHTML =
+        `${cfg.student.collegeZh} ${cfg.student.departmentZh}<br><span class="val-en">${cfg.student.departmentEn}, ${cfg.student.collegeEn}</span>`;
+      document.getElementById("field-program").innerHTML =
+        `${cfg.student.programZh} ${cfg.student.gradeZh}<br><span class="val-en">${cfg.student.programEn} / ${cfg.student.gradeEn}</span>`;
+      document.getElementById("field-semester").textContent = cfg.dates.currentSemester;
+      document.getElementById("field-status").innerHTML =
+        `<strong>${cfg.student.enrollmentStatusZh}</strong> &nbsp;<span class="val-en">${cfg.student.enrollmentStatusEn}</span>`;
+
+      document.getElementById("cert-zh").textContent =
+        `茲證明 ${cfg.student.nameZh}（學號：${cfg.student.studentId}）係本校 ${cfg.student.departmentZh}${cfg.student.programZh}學生，於 ${cfg.dates.currentSemester} 已完成註冊手續並在學就讀中，特此證明。`;
+
+      document.getElementById("cert-en").textContent =
+        `This is to certify that ${cfg.student.nameEn} (Student ID: ${cfg.student.studentId}) is a duly registered full-time student in the ${cfg.student.programEn} of the ${cfg.student.departmentEn} at ${cfg.university.en}, and is currently enrolled for the ${cfg.dates.currentSemester}.`;
+
+      document.getElementById("issue-date").textContent =
+        "核發日期 Date of Issue：" + cfg.dates.academicIssueDate;
+
+      document.getElementById("watermark-wrap").innerHTML = shared.renderWatermarkSVG();
+      document.getElementById("seal-box").innerHTML = shared.renderAcademicSealSVG(-1.5);
+      document.getElementById("sign-svg-wrap").innerHTML = shared.renderDeanSignatureSVG("enrollment");
+      document.getElementById("sign-univ-en").textContent = cfg.university.en;
+
+      document.getElementById("footer-address").textContent = cfg.university.address;
+      document.getElementById("footer-contact").textContent = cfg.university.phone + "  |  " + cfg.university.website;
+
+      // 掃描質感控制與 URL / postMessage 同步
+      function applyScanState(enabled, intensity) {
+        document.body.classList.toggle("scan-fx-enabled", !!enabled);
+        document.body.classList.toggle("scan-fx-disabled", !enabled);
+        if (typeof intensity === "number") {
+          document.documentElement.style.setProperty("--scan-intensity", String(intensity));
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("scan") === "0") applyScanState(false);
+      if (params.get("intensity")) applyScanState(params.get("scan") !== "0", Number(params.get("intensity")));
+      if (params.get("export") === "1") document.body.classList.add("export-mode");
+
+      window.addEventListener("message", function (ev) {
+        if (!ev.data || typeof ev.data !== "object") return;
+        if (ev.data.type === "SET_SCAN_FX") {
+          applyScanState(ev.data.enabled, ev.data.intensity);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

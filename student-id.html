@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>學生證 - 國立清華大學</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/scan-fx.css" />
+  <style>
+    .card-security-waves {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3.2mm 4.2mm 2.8mm 4.2mm;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 0.35mm solid rgba(92, 36, 122, 0.35);
+      padding-bottom: 1.6mm;
+    }
+
+    .card-univ-zh {
+      font-family: 'Noto Serif TC', 'PMingLiU', serif;
+      font-size: 11.2pt;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      color: #4a1c63;
+      line-height: 1.1;
+    }
+
+    .card-univ-en {
+      font-family: 'Times New Roman', serif;
+      font-size: 5.5pt;
+      font-weight: 700;
+      letter-spacing: 0.45px;
+      color: #5c247a;
+      margin-top: 0.4mm;
+    }
+
+    .card-type-pill {
+      background: #5c247a;
+      color: #ffffff;
+      font-size: 6.8pt;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 0.9mm 2.2mm;
+      border-radius: 1mm;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .card-type-pill span {
+      display: block;
+      font-size: 5pt;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      opacity: 0.9;
+    }
+
+    .card-body {
+      display: flex;
+      gap: 3.6mm;
+      align-items: flex-start;
+      margin-top: 1.8mm;
+    }
+
+    .photo-frame {
+      position: relative;
+      width: 19.5mm;
+      height: 24.5mm;
+      border-radius: 1.2mm;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 0.25mm solid rgba(92, 36, 122, 0.28);
+      background: #e2e8f0;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .info-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 24.5mm;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: baseline;
+      gap: 2mm;
+      flex-wrap: wrap;
+    }
+
+    .student-name-zh {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #18181b;
+      letter-spacing: 1px;
+      line-height: 1.15;
+    }
+
+    .student-name-en {
+      font-size: 7.5pt;
+      font-weight: 500;
+      color: #3f3f46;
+      letter-spacing: 0.2px;
+    }
+
+    .meta-list {
+      font-size: 6.8pt;
+      line-height: 1.42;
+      color: #27272a;
+    }
+
+    .meta-item {
+      display: flex;
+      gap: 1.2mm;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta-lbl {
+      color: #5c247a;
+      font-weight: 700;
+      min-width: 8.5mm;
+    }
+
+    .chip-and-valid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .smart-chip {
+      width: 7.8mm;
+      height: 5.8mm;
+      border-radius: 1mm;
+      background: linear-gradient(135deg, #e7d192 0%, #c9a653 50%, #e4ca82 100%);
+      border: 0.2mm solid rgba(130, 98, 30, 0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .smart-chip::before {
+      content: "";
+      position: absolute;
+      inset: 1.1mm;
+      border: 0.2mm solid rgba(120, 88, 24, 0.45);
+      border-radius: 0.4mm;
+    }
+
+    .valid-tag {
+      font-size: 5.8pt;
+      color: #52525b;
+      font-weight: 500;
+    }
+
+    .barcode-strip {
+      background: #ffffff;
+      border-radius: 1mm;
+      padding: 1.2mm 2.5mm 0.8mm 2.5mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 0.2mm solid rgba(92, 36, 122, 0.16);
+    }
+
+    .barcode-svg-wrap {
+      width: 100%;
+      height: 6.4mm;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .barcode-svg-wrap .code39-svg {
+      width: 68mm;
+      height: 6.4mm;
+      display: block;
+    }
+
+    .barcode-text {
+      font-family: 'Courier New', 'Noto Sans TC', monospace;
+      font-size: 7.2pt;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: #111111;
+      line-height: 1.15;
+      margin-top: 0.4mm;
+    }
+  </style>
+</head>
+<body class="id-page view-flat">
+  <div class="id-stage">
+    <div class="cr80-card" id="cr80-card">
+      <div id="pattern-wrap"></div>
+      <div class="pvc-matte-sheen"></div>
+
+      <div class="card-inner">
+        <header class="card-header">
+          <div>
+            <div class="card-univ-zh" id="univ-zh"></div>
+            <div class="card-univ-en" id="univ-en"></div>
+          </div>
+          <div class="card-type-pill">
+            學生證
+            <span>STUDENT ID</span>
+          </div>
+        </header>
+
+        <section class="card-body">
+          <div class="photo-frame">
+            <img id="student-photo" alt="Student ID Photo" />
+            <div class="photo-pvc-overlay"></div>
+          </div>
+
+          <div class="info-col">
+            <div>
+              <div class="name-row">
+                <span class="student-name-zh" id="id-name-zh"></span>
+                <span class="student-name-en" id="id-name-en"></span>
+              </div>
+              <div class="meta-list" style="margin-top: 1.2mm;">
+                <div class="meta-item"><span class="meta-lbl">學號</span><strong id="id-no" style="letter-spacing: 0.5px;"></strong></div>
+                <div class="meta-item"><span class="meta-lbl">系所</span><span id="id-dept"></span></div>
+                <div class="meta-item"><span class="meta-lbl">班別</span><span id="id-prog"></span></div>
+              </div>
+            </div>
+
+            <div class="chip-and-valid">
+              <div class="smart-chip" aria-hidden="true"></div>
+              <div class="valid-tag" id="id-sem"></div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="barcode-strip">
+          <div class="barcode-svg-wrap" id="barcode-wrap"></div>
+          <div class="barcode-text" id="barcode-text"></div>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const cfg = window.NTHU_CONFIG;
+      const shared = window.NTHU_SHARED;
+
+      document.getElementById("univ-zh").textContent = cfg.university.zh;
+      document.getElementById("univ-en").textContent = cfg.university.en.toUpperCase();
+      document.getElementById("id-name-zh").textContent = cfg.student.nameZh;
+      document.getElementById("id-name-en").textContent = cfg.student.nameEn;
+      document.getElementById("id-no").textContent = cfg.student.studentId;
+      document.getElementById("id-dept").textContent = cfg.student.departmentZh;
+      document.getElementById("id-prog").textContent = `${cfg.student.programZh} (${cfg.student.programEn})`;
+      document.getElementById("id-sem").textContent = cfg.dates.currentSemesterShort;
+
+      document.getElementById("pattern-wrap").innerHTML = shared.renderCardPatternSVG();
+      document.getElementById("student-photo").src = shared.getStudentPhoto();
+
+      document.getElementById("barcode-wrap").innerHTML = shared.renderCode39SVG(cfg.student.studentId, {
+        narrowWidth: 1.6,
+        wideWidth: 4.0,
+        height: 24,
+        quietZone: 16
+      });
+      document.getElementById("barcode-text").textContent = cfg.student.studentId;
+
+      function setViewMode(mode) {
+        const isTable = mode === "table";
+        document.body.classList.toggle("view-table", isTable);
+        document.body.classList.toggle("view-flat", !isTable);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("view") === "table") setViewMode("table");
+      if (params.get("export") === "1") document.body.classList.add("export-mode");
+
+      window.addEventListener("message", function (ev) {
+        if (!ev.data || typeof ev.data !== "object") return;
+        if (ev.data.type === "SET_ID_VIEW") {
+          setViewMode(ev.data.view);
+        } else if (ev.data.type === "SET_PHOTO" && ev.data.dataUrl) {
+          document.getElementById("student-photo").src = ev.data.dataUrl;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

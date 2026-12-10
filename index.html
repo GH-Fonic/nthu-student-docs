@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國立清華大學 學生文件排版與導出控制台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-hover: #7c3aed;
+      --nthu: #6b2d8b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* 左側控制面板 */
+    .sidebar {
+      width: 340px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand p {
+      font-size: 12px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .doc-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .doc-tab {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .doc-tab:hover {
+      border-color: #64748b;
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    .doc-tab.active {
+      border-color: var(--accent);
+      background: rgba(139, 92, 246, 0.16);
+    }
+
+    .doc-tab .title {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .doc-tab .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .doc-tab .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+
+    .control-card {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      display: inline-block;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #475569;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .range-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .range-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 7px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.5);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #334155;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background: #475569;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .ssot-summary {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+
+    .ssot-summary div {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ssot-summary span.k {
+      color: var(--muted);
+    }
+
+    .status-toast {
+      font-size: 12px;
+      color: #a5b4fc;
+      min-height: 18px;
+    }
+
+    /* 右側預覽區 */
+    .preview-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #111827;
+      min-width: 0;
+    }
+
+    .preview-toolbar {
+      height: 48px;
+      border-bottom: 1px solid var(--border);
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .preview-frame-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    iframe#doc-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>國立清華大學 文件控制台</h1>
+      <p>Single Source of Truth · 4 份文件同步渲染</p>
+    </div>
+
+    <div>
+      <div class="section-title">選擇預覽文件</div>
+      <div class="doc-tabs" id="doc-tabs">
+        <button class="doc-tab active" data-src="enrollment.html" data-name="01_enrollment">
+          <div>
+            <div class="title">在學證明書</div>
+            <div class="sub">Certificate of Enrollment</div>
+          </div>
+          <span class="badge">A4</span>
+        </button>
+        <button class="doc-tab" data-src="transcript.html" data-name="02_transcript">
+          <div>
+            <div class="title">修課成績紀錄</div>
+            <div class="sub">Official Transcript (IP)</div>
+          </div>
+          <span class="badge">A4</span>
+        </button>
+        <button class="doc-tab" data-src="receipt.html" data-name="03_receipt">
+          <div>
+            <div class="title">學雜費繳費收據</div>
+            <div class="sub">Tuition &amp; Fees Receipt</div>
+          </div>
+          <span class="badge">A4</span>
+        </button>
+        <button class="doc-tab" data-src="student-id.html" data-name="04_student_id">
+          <div>
+            <div class="title">實體學生證</div>
+            <div class="sub">CR80 PVC + Code 39</div>
+          </div>
+          <span class="badge">CR80</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">真實掃描質感引擎 (A4)</div>
+      <div class="control-card">
+        <label class="toggle-row">
+          <span>掃描紙張質感 / 微傾斜 / 噪點</span>
+          <span class="switch">
+            <input type="checkbox" id="toggle-scan" checked />
+            <span class="slider"></span>
+          </span>
+        </label>
+        <div class="range-row">
+          <div style="display:flex;justify-content:space-between;">
+            <span>質感強度</span>
+            <span id="intensity-val">1.0</span>
+          </div>
+          <input type="range" id="scan-intensity" min="0.2" max="1.6" step="0.1" value="1.0" />
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">學生證專屬控制</div>
+      <div class="control-card">
+        <div class="segmented">
+          <button class="seg-btn active" id="view-flat-btn" data-view="flat">純平高清卡面</button>
+          <button class="seg-btn" id="view-table-btn" data-view="table">木桌實拍視角</button>
+        </div>
+        <input type="file" id="photo-upload" accept="image/*" style="display:none;" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-sm" id="btn-upload-photo">上傳證件照</button>
+          <button class="btn btn-sm" id="btn-reset-photo">重設預設照</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">匯出與列印</div>
+      <div class="control-card">
+        <button class="btn btn-primary" id="btn-export-jpeg">一鍵匯出高清 JPEG</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-sm" id="btn-print-doc">列印 / 存 PDF</button>
+          <a class="btn btn-sm" id="btn-open-tab" href="enrollment.html" target="_blank">獨立視窗開啟</a>
+        </div>
+        <div class="status-toast" id="status-toast"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">config.js 當前數據摘要</div>
+      <div class="control-card ssot-summary" id="ssot-summary"></div>
+    </div>
+  </aside>
+
+  <main class="preview-pane">
+    <div class="preview-toolbar">
+      <span id="toolbar-title">正在預覽：enrollment.html</span>
+      <span>115 級新生全鏈路校準 · Code 39 可掃碼驗證</span>
+    </div>
+    <div class="preview-frame-wrap">
+      <iframe id="doc-frame" src="enrollment.html"></iframe>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="assets/shared.js"></script>
+  <script>
+    (function () {
+      const cfg = window.NTHU_CONFIG;
+      const shared = window.NTHU_SHARED;
+
+      // 渲染 config.js 摘要
+      document.getElementById("ssot-summary").innerHTML = `
+        <div><span class="k">姓名</span><span>${cfg.student.nameZh} / ${cfg.student.nameEn}</span></div>
+        <div><span class="k">學號</span><span>${cfg.student.studentId}</span></div>
+        <div><span class="k">系所</span><span>${cfg.student.departmentZh}</span></div>
+        <div><span class="k">學期</span><span>${cfg.dates.currentSemesterShort}</span></div>
+        <div><span class="k">總學分</span><span>${cfg.getTotalCredits()} 學分 (IP)</span></div>
+        <div><span class="k">學雜費</span><span>${cfg.formatNTD(cfg.getTotalTuition())}</span></div>
+      `;
+
+      const frame = document.getElementById("doc-frame");
+      const toolbarTitle = document.getElementById("toolbar-title");
+      const openTabLink = document.getElementById("btn-open-tab");
+      const statusToast = document.getElementById("status-toast");
+
+      let currentSrc = "enrollment.html";
+      let currentName = "01_enrollment";
+      let scanEnabled = true;
+      let scanIntensity = 1.0;
+      let idView = "flat";
+
+      function setStatus(msg) {
+        statusToast.textContent = msg;
+      }
+
+      function syncIframeState() {
+        if (!frame.contentWindow) return;
+        frame.contentWindow.postMessage(
+          { type: "SET_SCAN_FX", enabled: scanEnabled, intensity: scanIntensity },
+          "*"
+        );
+        frame.contentWindow.postMessage(
+          { type: "SET_ID_VIEW", view: idView },
+          "*"
+        );
+      }
+
+      frame.addEventListener("load", syncIframeState);
+
+      // 切換文件分頁
+      document.querySelectorAll(".doc-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".doc-tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentSrc = btn.dataset.src;
+          currentName = btn.dataset.name;
+          frame.src = currentSrc;
+          toolbarTitle.textContent = "正在預覽：" + currentSrc;
+          openTabLink.href = currentSrc;
+          setStatus("");
+        });
+      });
+
+      // 掃描質感開關與強度
+      const toggleScan = document.getElementById("toggle-scan");
+      const rangeIntensity = document.getElementById("scan-intensity");
+      const intensityVal = document.getElementById("intensity-val");
+
+      toggleScan.addEventListener("change", function () {
+        scanEnabled = toggleScan.checked;
+        syncIframeState();
+      });
+
+      rangeIntensity.addEventListener("input", function () {
+        scanIntensity = Number(rangeIntensity.value);
+        intensityVal.textContent = scanIntensity.toFixed(1);
+        syncIframeState();
+      });
+
+      // 學生證視角切換
+      const flatBtn = document.getElementById("view-flat-btn");
+      const tableBtn = document.getElementById("view-table-btn");
+
+      function updateIdView(mode) {
+        idView = mode;
+        flatBtn.classList.toggle("active", mode === "flat");
+        tableBtn.classList.toggle("active", mode === "table");
+        syncIframeState();
+      }
+
+      flatBtn.addEventListener("click", () => updateIdView("flat"));
+      tableBtn.addEventListener("click", () => updateIdView("table"));
+
+      // 上傳與重設證件照
+      const photoInput = document.getElementById("photo-upload");
+      document.getElementById("btn-upload-photo").addEventListener("click", function () {
+        photoInput.click();
+      });
+
+      photoInput.addEventListener("change", function () {
+        const file = photoInput.files && photoInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const dataUrl = ev.target.result;
+          try {
+            localStorage.setItem("nthu_student_photo", dataUrl);
+          } catch (e) {}
+          if (frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: "SET_PHOTO", dataUrl: dataUrl }, "*");
+          }
+          setStatus("已更新學生證證件照！");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("btn-reset-photo").addEventListener("click", function () {
+        try {
+          localStorage.removeItem("nthu_student_photo");
+        } catch (e) {}
+        const defUrl = shared.getDefaultPhotoDataURL();
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: "SET_PHOTO", dataUrl: defUrl }, "*");
+        }
+        setStatus("已重設為預設證件照。");
+      });
+
+      // 列印當前文件
+      document.getElementById("btn-print-doc").addEventListener("click", function () {
+        if (frame.contentWindow) {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        }
+      });
+
+      // 動態載入 html2canvas 實現瀏覽器端一鍵匯出高清 JPEG
+      function loadHtml2Canvas() {
+        return new Promise(function (resolve, reject) {
+          if (window.html2canvas) return resolve(window.html2canvas);
+          const s = document.createElement("script");
+          s.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+          s.onload = () => resolve(window.html2canvas);
+          s.onerror = () => reject(new Error("無法載入 html2canvas"));
+          document.head.appendChild(s);
+        });
+      }
+
+      document.getElementById("btn-export-jpeg").addEventListener("click", async function () {
+        setStatus("正在渲染高清 JPEG...");
+        try {
+          const doc = frame.contentDocument;
+          if (!doc) throw new Error("無法存取預覽頁 DOM（請透過本地 HTTP 伺服器開啟，或使用 node export.mjs）");
+          const target = doc.querySelector(".a4-sheet") || doc.querySelector(".cr80-card");
+          if (!target) throw new Error("找不到目標文件容器");
+
+          const html2canvas = await loadHtml2Canvas();
+          if (doc.fonts && doc.fonts.ready) await doc.fonts.ready;
+
+          const canvas = await html2canvas(target, {
+            scale: 3,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            logging: false
+          });
+
+          const jpegUrl = canvas.toDataURL("image/jpeg", 0.96);
+          const a = document.createElement("a");
+          a.href = jpegUrl;
+          a.download = `${currentName}_${cfg.student.studentId}.jpeg`;
+          a.click();
+          setStatus(`已匯出 ${currentName}_${cfg.student.studentId}.jpeg`);
+        } catch (err) {
+          console.error(err);
+          setStatus("瀏覽器直接匯出受限，建議執行 node export.mjs 匯出 300 DPI JPEG。");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
