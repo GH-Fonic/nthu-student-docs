@@ -64,7 +64,11 @@ body.export-mode .a4-sheet {
    ========================================================================== */
 body.scan-fx-enabled .a4-sheet {
   background-color: var(--paper-base);
+}
+
+body.scan-fx-enabled .sheet-content {
   transform: rotate(var(--scan-tilt));
+  transform-origin: center center;
 }
 
 /* 80gsm 白紙纖維噪點層 */
@@ -125,6 +129,9 @@ body.scan-fx-enabled .scan-dust-layer {
 /* 關閉掃描特效時保持純淨數碼白紙 */
 body.scan-fx-disabled .a4-sheet {
   background-color: #ffffff;
+}
+
+body.scan-fx-disabled .sheet-content {
   transform: none !important;
 }
 

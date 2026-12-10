@@ -37,8 +37,8 @@
     .doc-header {
       text-align: center;
       border-bottom: 1.8px solid #5c247a;
-      padding-bottom: 6mm;
-      margin-bottom: 8mm;
+      padding-bottom: 4.5mm;
+      margin-bottom: 6mm;
     }
 
     .univ-zh {
@@ -55,7 +55,7 @@
       font-weight: 700;
       letter-spacing: 1.4px;
       color: #4a1c63;
-      margin: 2px 0 7mm 0;
+      margin: 2px 0 4.5mm 0;
     }
 
     .doc-title-zh {
@@ -80,7 +80,7 @@
       justify-content: space-between;
       font-size: 9.5pt;
       color: #3f3f46;
-      margin-bottom: 6mm;
+      margin-bottom: 4.5mm;
       font-family: 'Times New Roman', 'Noto Serif TC', serif;
     }
 
@@ -88,16 +88,16 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      margin-bottom: 9mm;
+      margin-bottom: 6.5mm;
       font-size: 10.5pt;
     }
 
     .info-table th,
     .info-table td {
       border: 1px solid #3f3f46;
-      padding: 3.6mm 4mm;
+      padding: 2.8mm 3.8mm;
       vertical-align: middle;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     .info-table th {
@@ -127,15 +127,15 @@
     }
 
     .cert-body {
-      font-size: 11pt;
-      line-height: 1.85;
+      font-size: 10.8pt;
+      line-height: 1.75;
       text-align: justify;
       color: #18181b;
-      margin-bottom: 8mm;
+      margin-bottom: 5.5mm;
     }
 
     .cert-body p {
-      margin: 0 0 4.5mm 0;
+      margin: 0 0 3.5mm 0;
     }
 
     .cert-body .en-para {
@@ -146,9 +146,9 @@
     }
 
     .issue-date-line {
-      font-size: 10.5pt;
-      margin-top: 2mm;
-      margin-bottom: 6mm;
+      font-size: 10.2pt;
+      margin-top: 1mm;
+      margin-bottom: 4mm;
       font-weight: 600;
     }
 
@@ -156,7 +156,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin-top: 6mm;
+      margin-top: 3mm;
       padding: 0 4mm;
     }
 
@@ -168,7 +168,7 @@
     }
 
     .seal-box .nthu-seal-svg {
-      width: 54mm;
+      width: 50mm;
       height: auto;
     }
 
@@ -310,7 +310,7 @@
         `茲證明 ${cfg.student.nameZh}（學號：${cfg.student.studentId}）係本校 ${cfg.student.departmentZh}${cfg.student.programZh}學生，於 ${cfg.dates.currentSemester} 已完成註冊手續並在學就讀中，特此證明。`;
 
       document.getElementById("cert-en").textContent =
-        `This is to certify that ${cfg.student.nameEn} (Student ID: ${cfg.student.studentId}) is a duly registered full-time student in the ${cfg.student.programEn} of the ${cfg.student.departmentEn} at ${cfg.university.en}, and is currently enrolled for the ${cfg.dates.currentSemester}.`;
+        `This is to certify that ${cfg.student.nameEn} (Student ID: ${cfg.student.studentId}) is a duly registered full-time student in the ${cfg.student.programEn} of the ${cfg.student.departmentEn} at ${cfg.university.en}, and is currently enrolled for the ${cfg.dates.currentSemesterEn}.`;
 
       document.getElementById("issue-date").textContent =
         "核發日期 Date of Issue：" + cfg.dates.academicIssueDate;

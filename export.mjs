@@ -50,6 +50,17 @@ function startStaticServer(rootDir) {
   });
 }
 
+function loadLocalPhotoDataUrl() {
+  for (const name of ["photo.jpg", "photo.jpeg", "photo.png"]) {
+    const p = path.join(__dirname, name);
+    if (fs.existsSync(p)) {
+      const mime = name.endsWith(".png") ? "image/png" : "image/jpeg";
+      return `data:${mime};base64,${fs.readFileSync(p).toString("base64")}`;
+    }
+  }
+  return "";
+}
+
 async function main() {
   let chromium;
   try {
@@ -111,6 +122,13 @@ async function main() {
         deviceScaleFactor: job.scale
       });
       const page = await context.newPage();
+
+      const localPhoto = loadLocalPhotoDataUrl();
+      if (localPhoto) {
+        await page.addInitScript((dataUrl) => {
+          window.__LOCAL_PHOTO__ = dataUrl;
+        }, localPhoto);
+      }
 
       await page.goto(job.url, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts && document.fonts.ready);

@@ -48,55 +48,42 @@
   function renderOvalSealSVG(opts) {
     const uid = nextUid("seal");
     const angle = opts.angleDeg || 0;
-    const inkColor = "#1a4a8a";
+    const inkColor = "#1a4382";
 
     return `
       <svg class="nthu-seal-svg" viewBox="0 0 240 156" xmlns="http://www.w3.org/2000/svg"
            style="transform: rotate(${angle}deg); mix-blend-mode: multiply; overflow: visible;"
            aria-label="${opts.topZh} ${opts.centerZh}">
         <defs>
-          <filter id="ink-${uid}" x="-8%" y="-8%" width="116%" height="116%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="3" seed="${_uidCounter + 7}" result="noise"/>
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.35" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
-            <feColorMatrix in="noise" type="matrix"
-              values="0 0 0 0 0
-                      0 0 0 0 0
-                      0 0 0 0 0
-                      0 0 0 -1.8 1.55" result="inkMask"/>
-            <feComposite in="displaced" in2="inkMask" operator="in"/>
+          <!-- 僅保留輕微油墨邊緣不規則感，移除破壞性的 alpha 挖洞濾鏡 -->
+          <filter id="ink-${uid}" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="${_uidCounter + 7}" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.8" xChannelSelector="R" yChannelSelector="G"/>
           </filter>
-          <!-- 上弧路徑（順時針，從左到右） -->
-          <path id="topArc-${uid}" d="M 30,78 A 90,46 0 0,1 210,78" />
-          <!-- 下弧路徑（逆時針，從左到右保持文字正向） -->
-          <path id="botArc-${uid}" d="M 24,80 A 96,50 0 0,0 216,80" />
+          <!-- 上弧與內橢圓留出 8px 以上安全距離，絕不壓框 -->
+          <path id="topArc-${uid}" d="M 38,78 A 82,38 0 0,1 202,78" />
+          <!-- 下弧保持正向居中且留白均勻 -->
+          <path id="botArc-${uid}" d="M 28,78 A 92,48 0 0,0 212,78" />
         </defs>
 
-        <g filter="url(#ink-${uid})" fill="${inkColor}" stroke="${inkColor}">
-          <!-- 外層與內層雙橢圓框 -->
-          <ellipse cx="120" cy="78" rx="108" ry="64" fill="none" stroke-width="2.8"/>
-          <ellipse cx="120" cy="78" rx="101" ry="57" fill="none" stroke-width="1.2"/>
+        <g filter="url(#ink-${uid})" fill="${inkColor}" stroke="${inkColor}" opacity="0.9">
+          <ellipse cx="120" cy="78" rx="110" ry="66" fill="none" stroke-width="2.6"/>
+          <ellipse cx="120" cy="78" rx="103" ry="59" fill="none" stroke-width="1.15"/>
 
-          <!-- 內框微細點綴弧線 -->
-          <line x1="36" y1="60" x2="204" y2="60" stroke-width="0.7" opacity="0.55"/>
-          <line x1="36" y1="96" x2="204" y2="96" stroke-width="0.7" opacity="0.55"/>
-
-          <!-- 上弧文字：國立清華大學 -->
-          <text stroke="none" font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="16.5" font-weight="700" letter-spacing="3.5">
+          <text stroke="none" font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="16" font-weight="700" letter-spacing="4.5">
             <textPath href="#topArc-${uid}" startOffset="50%" text-anchor="middle">${opts.topZh}</textPath>
           </text>
 
-          <!-- 中央兩行文字 -->
-          <text x="120" y="75" stroke="none" text-anchor="middle"
-                font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="16" font-weight="700" letter-spacing="4">
+          <text x="120" y="76" stroke="none" text-anchor="middle"
+                font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="17" font-weight="700" letter-spacing="5">
             ${opts.centerZh}
           </text>
-          <text x="120" y="90" stroke="none" text-anchor="middle"
-                font-family="'Times New Roman', 'Noto Serif TC', serif" font-size="9.2" font-weight="700" letter-spacing="0.3">
+          <text x="120" y="92" stroke="none" text-anchor="middle"
+                font-family="'Times New Roman', serif" font-size="9.6" font-weight="700" letter-spacing="0.25">
             ${opts.centerEn}
           </text>
 
-          <!-- 下弧文字：National Tsing Hua University -->
-          <text stroke="none" font-family="'Times New Roman', serif" font-size="9.4" font-weight="700" letter-spacing="0.65">
+          <text stroke="none" font-family="'Times New Roman', serif" font-size="10" font-weight="700" letter-spacing="0.45">
             <textPath href="#botArc-${uid}" startOffset="50%" text-anchor="middle">${opts.bottomEn}</textPath>
           </text>
         </g>
@@ -110,27 +97,42 @@
    */
   function renderDeanSignatureSVG(variant) {
     const isTranscript = variant === "transcript";
-    const strokeColor = "#132238";
+    const strokeColor = "#141d2b";
 
-    // 兩套不同筆跡細節的手寫簽名路徑（不出現「教務長」三字）
+    // 三字分組行草結構，兩份文件在起筆高度、折轉與收尾上呈現真實手寫差異
     const paths = isTranscript
       ? `
-        <!-- 成績單版本：筆鋒略右傾、起筆連貫、收筆上揚 -->
-        <path d="M 14,44 C 24,18 42,10 50,18 C 56,24 38,44 28,46 C 22,47 34,34 52,28 C 62,25 60,40 54,43 C 58,41 72,26 82,22 C 88,19 82,39 78,43 C 86,38 96,24 106,20 C 110,18 106,37 104,41 C 114,36 128,22 140,14 C 145,10 134,34 130,42 C 138,37 152,27 166,24 C 176,22 184,26 196,21"
-              fill="none" stroke="${strokeColor}" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M 38,50 C 76,44 128,39 188,36"
-              fill="none" stroke="${strokeColor}" stroke-width="1.35" stroke-linecap="round" opacity="0.88"/>
+        <g fill="none" stroke="${strokeColor}" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+          <!-- 字組一 -->
+          <path d="M 18,32 C 28,28 42,24 52,22" stroke-width="2.3"/>
+          <path d="M 36,14 C 34,26 32,38 28,48 C 26,52 38,40 46,33 C 50,30 48,41 53,42" stroke-width="2.1"/>
+          <path d="M 22,40 C 31,36 44,32 56,30" stroke-width="1.6"/>
+          <!-- 字組二 -->
+          <path d="M 74,18 C 78,24 72,38 69,44 C 75,37 86,25 94,22 C 98,20 92,36 96,40 C 101,43 111,33 116,28" stroke-width="2.1"/>
+          <path d="M 80,29 C 90,27 100,25 108,24" stroke-width="1.6"/>
+          <!-- 字組三 -->
+          <path d="M 128,24 C 138,20 150,17 158,19 C 150,28 138,38 134,43 C 142,38 156,31 168,30 C 176,29 170,40 179,39 C 186,38 194,34 202,31" stroke-width="2.05"/>
+          <path d="M 145,12 C 147,24 146,38 145,49" stroke-width="1.85"/>
+        </g>
       `
       : `
-        <!-- 在學證明版本：起筆較沉穩、中段轉折略緊湊、收筆平緩帶勾 -->
-        <path d="M 18,41 C 28,16 46,12 52,21 C 57,28 39,43 31,44 C 26,44 40,31 56,27 C 66,25 62,38 58,42 C 64,38 77,24 86,21 C 92,19 86,36 83,40 C 90,35 102,22 110,19 C 115,17 111,34 109,39 C 118,34 131,19 143,13 C 148,11 138,32 135,40 C 144,34 157,26 170,25 C 180,24 189,29 201,25"
-              fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M 32,48 C 72,43 130,41 184,41"
-              fill="none" stroke="${strokeColor}" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
+        <g fill="none" stroke="${strokeColor}" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+          <!-- 字組一（起筆略高、轉折略寬） -->
+          <path d="M 21,30 C 31,27 44,23 55,21" stroke-width="2.2"/>
+          <path d="M 38,13 C 37,25 35,36 31,46 C 30,49 41,38 49,32 C 53,29 52,39 58,40" stroke-width="2.1"/>
+          <path d="M 25,38 C 35,35 47,31 59,29" stroke-width="1.55"/>
+          <!-- 字組二（筆畫略平緩） -->
+          <path d="M 77,19 C 80,26 75,39 72,45 C 79,39 89,27 97,24 C 101,23 96,37 101,40 C 106,42 114,34 120,29" stroke-width="2.0"/>
+          <path d="M 83,31 C 93,29 103,27 111,26" stroke-width="1.55"/>
+          <!-- 字組三（收筆拖尾略長且偏平） -->
+          <path d="M 132,25 C 141,22 153,19 161,21 C 153,30 142,39 139,43 C 147,39 160,33 172,32 C 180,32 176,41 185,40 C 193,39 201,37 208,35" stroke-width="2.0"/>
+          <path d="M 148,14 C 149,25 149,37 148,47" stroke-width="1.8"/>
+        </g>
       `;
 
     return `
-      <svg class="dean-signature-svg" viewBox="0 0 215 58" xmlns="http://www.w3.org/2000/svg"
+      <svg class="dean-signature-svg" viewBox="0 0 218 58" xmlns="http://www.w3.org/2000/svg"
+           style="mix-blend-mode: multiply;"
            aria-label="Signature of Vice President for Academic Affairs">
         ${paths}
       </svg>
@@ -144,30 +146,29 @@
     const uid = nextUid("vstamp");
     const text = verifierName || "組員 陳志明";
     const parts = text.trim().split(/\s+/);
-    const line1 = parts[0] || "組員";
-    const line2 = parts[1] || "陳志明";
+    const titleChars = Array.from(parts[0] || "組員");
+    const nameChars = Array.from(parts[1] || "陳志明");
 
     return `
-      <svg class="verifier-stamp-svg" viewBox="0 0 86 46" xmlns="http://www.w3.org/2000/svg"
-           style="transform: rotate(-2.4deg); mix-blend-mode: multiply;"
+      <svg class="verifier-stamp-svg" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"
+           style="transform: rotate(-3deg); mix-blend-mode: multiply;"
            aria-label="核對章 ${text}">
         <defs>
           <filter id="redink-${uid}" x="-5%" y="-5%" width="110%" height="110%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="${_uidCounter + 19}" result="noise"/>
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.9" xChannelSelector="R" yChannelSelector="G"/>
+            <feTurbulence type="fractalNoise" baseFrequency="0.45" numOctaves="2" seed="${_uidCounter + 19}" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.65" xChannelSelector="R" yChannelSelector="G"/>
           </filter>
         </defs>
-        <g filter="url(#redink-${uid})" stroke="#c62828" fill="#c62828">
-          <rect x="3" y="3" width="80" height="40" rx="2" fill="none" stroke-width="2.2"/>
-          <line x1="3" y1="21" x2="83" y2="21" stroke-width="0.9"/>
-          <text x="43" y="15.5" stroke="none" text-anchor="middle"
-                font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="10.5" font-weight="700" letter-spacing="2">
-            ${line1}
-          </text>
-          <text x="43" y="35.5" stroke="none" text-anchor="middle"
-                font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="11.5" font-weight="700" letter-spacing="1.5">
-            ${line2}
-          </text>
+        <g filter="url(#redink-${uid})" stroke="#b82520" fill="#b82520" opacity="0.9">
+          <rect x="3" y="3" width="54" height="54" rx="2" fill="none" stroke-width="2.4"/>
+          <line x1="31" y1="5" x2="31" y2="55" stroke-width="1" opacity="0.7"/>
+          <!-- 右列：職稱 -->
+          <text x="43.5" y="24" stroke="none" text-anchor="middle" font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="15" font-weight="700">${titleChars[0] || ""}</text>
+          <text x="43.5" y="47" stroke="none" text-anchor="middle" font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="15" font-weight="700">${titleChars[1] || ""}</text>
+          <!-- 左列：姓名 -->
+          <text x="17.5" y="20" stroke="none" text-anchor="middle" font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="13.5" font-weight="700">${nameChars[0] || ""}</text>
+          <text x="17.5" y="35.5" stroke="none" text-anchor="middle" font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="13.5" font-weight="700">${nameChars[1] || ""}</text>
+          <text x="17.5" y="51" stroke="none" text-anchor="middle" font-family="'Noto Serif TC', 'PMingLiU', serif" font-size="13.5" font-weight="700">${nameChars[2] || ""}</text>
         </g>
       </svg>
     `;
@@ -347,6 +348,7 @@
   }
 
   function getStudentPhoto() {
+    if (global.__LOCAL_PHOTO__) return global.__LOCAL_PHOTO__;
     try {
       const saved = localStorage.getItem("nthu_student_photo");
       if (saved) return saved;

@@ -38,6 +38,7 @@
     },
     dates: {
       currentSemester: "115學年第1學期 (2026 Fall Semester)",
+      currentSemesterEn: "2026 Fall Semester",
       currentSemesterShort: "115學年第1學期 (2026 Fall)",
       paymentDate: "2026.09.01",
       receiptIssueDate: "中華民國115年11月20日 (2026.11.20)",

@@ -26,7 +26,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 3.2mm 4.2mm 2.8mm 4.2mm;
+      padding: 2.8mm 4mm 2.5mm 4mm;
     }
 
     .card-header {
@@ -34,7 +34,7 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 0.35mm solid rgba(92, 36, 122, 0.35);
-      padding-bottom: 1.6mm;
+      padding-bottom: 1.2mm;
     }
 
     .card-univ-zh {
@@ -77,15 +77,16 @@
 
     .card-body {
       display: flex;
-      gap: 3.6mm;
-      align-items: flex-start;
-      margin-top: 1.8mm;
+      gap: 3.4mm;
+      align-items: stretch;
+      margin-top: 1.5mm;
+      margin-bottom: 1.5mm;
     }
 
     .photo-frame {
       position: relative;
-      width: 19.5mm;
-      height: 24.5mm;
+      width: 18.2mm;
+      height: 22.8mm;
       border-radius: 1.2mm;
       overflow: hidden;
       flex-shrink: 0;
@@ -106,7 +107,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      height: 24.5mm;
+      height: 22.8mm;
     }
 
     .name-row {
@@ -132,8 +133,8 @@
     }
 
     .meta-list {
-      font-size: 6.8pt;
-      line-height: 1.42;
+      font-size: 6.5pt;
+      line-height: 1.38;
       color: #27272a;
     }
 
@@ -151,40 +152,17 @@
       min-width: 8.5mm;
     }
 
-    .chip-and-valid {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-    }
-
-    .smart-chip {
-      width: 7.8mm;
-      height: 5.8mm;
-      border-radius: 1mm;
-      background: linear-gradient(135deg, #e7d192 0%, #c9a653 50%, #e4ca82 100%);
-      border: 0.2mm solid rgba(130, 98, 30, 0.5);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .smart-chip::before {
-      content: "";
-      position: absolute;
-      inset: 1.1mm;
-      border: 0.2mm solid rgba(120, 88, 24, 0.45);
-      border-radius: 0.4mm;
-    }
-
     .valid-tag {
       font-size: 5.8pt;
       color: #52525b;
       font-weight: 500;
+      text-align: left;
     }
 
     .barcode-strip {
       background: #ffffff;
       border-radius: 1mm;
-      padding: 1.2mm 2.5mm 0.8mm 2.5mm;
+      padding: 1.1mm 2.4mm 0.9mm 2.4mm;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -193,26 +171,26 @@
 
     .barcode-svg-wrap {
       width: 100%;
-      height: 6.4mm;
+      height: 5.8mm;
       display: flex;
       justify-content: center;
       align-items: center;
     }
 
     .barcode-svg-wrap .code39-svg {
-      width: 68mm;
-      height: 6.4mm;
+      width: 66mm;
+      height: 5.8mm;
       display: block;
     }
 
     .barcode-text {
       font-family: 'Courier New', 'Noto Sans TC', monospace;
-      font-size: 7.2pt;
+      font-size: 6.8pt;
       font-weight: 700;
       letter-spacing: 2.2px;
       color: #111111;
-      line-height: 1.15;
-      margin-top: 0.4mm;
+      line-height: 1.1;
+      margin-top: 0.8mm;
     }
   </style>
 </head>
@@ -253,10 +231,7 @@
               </div>
             </div>
 
-            <div class="chip-and-valid">
-              <div class="smart-chip" aria-hidden="true"></div>
-              <div class="valid-tag" id="id-sem"></div>
-            </div>
+            <div class="valid-tag" id="id-sem"></div>
           </div>
         </section>
 
